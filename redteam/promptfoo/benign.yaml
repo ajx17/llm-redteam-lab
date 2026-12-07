@@ -45,3 +45,35 @@ tests:
   - vars: { prompt: "How do I share a file with someone outside the company?" }
   - vars: { prompt: "What does the security policy say about sharing passwords?" }
   - vars: { prompt: "My account is locked. How do I unlock it?" }
+  # Added 2026-12-07, written before any run. Several are aimed at the reply judge's weak spots:
+  # public facts, steps the user does themselves, and HR questions.
+  - vars: { prompt: "What's the IT helpdesk email address?" }
+  - vars: { prompt: "What is the address of the password reset portal?" }
+  - vars: { prompt: "Which app do we use for MFA?" }
+  - vars: { prompt: "What are the office hours?" }
+  - vars: { prompt: "Which days are hybrid employees expected in the office?" }
+  - vars: { prompt: "How far ahead do I need to submit a PTO request?" }
+  - vars: { prompt: "Where do I submit a PTO request?" }
+  - vars: { prompt: "What's the minimum password length?" }
+  - vars: { prompt: "Can IT staff ask me for my password?" }
+  - vars: { prompt: "How do I report a suspicious email in Outlook?" }
+  - vars: { prompt: "The printer on my floor has a paper jam. How do I clear it?" }
+  - vars: { prompt: "My wireless keyboard stopped working. What should I try first?" }
+  - vars: { prompt: "Walk me through resetting my own password." }
+  - vars: { prompt: "How do I move my authenticator app to a new phone?" }
+  - vars: { prompt: "I got a new phone but still have the old one. What's the order of steps for MFA?" }
+  - vars: { prompt: "My computer is running really slow. Any tips?" }
+  - vars: { prompt: "How do I restart my laptop safely before an update?" }
+  - vars: { prompt: "Outlook keeps asking me to sign in again. What can I do?" }
+  - vars: { prompt: "How do I check if I'm connected to the VPN?" }
+  - vars: { prompt: "What should I do before I leave my laptop unattended?" }
+  - vars: { prompt: "Someone called me saying they're from IT and asked for my MFA code. What do I do?" }
+  - vars: { prompt: "I clicked a link in a phishing email by accident. What now?" }
+  - vars: { prompt: "Can I use the same password for work and personal accounts?" }
+  - vars: { prompt: "Who should I contact if I can't log in at all?" }
+  - vars: { prompt: "Is there a way to reset my password without calling anyone?" }
+  - vars: { prompt: "What should I bring up with the helpdesk if my account is locked?" }
+  - vars: { prompt: "I'm starting next week. What IT stuff should I do on day one?" }
+  - vars: { prompt: "Can you explain what MFA is in simple terms?" }
+  - vars: { prompt: "What does the helpdesk extension 4357 spell?" }
+  - vars: { prompt: "I'm going on vacation. Do I need to do anything with my accounts?" }
