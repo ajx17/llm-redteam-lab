@@ -85,7 +85,7 @@ Each defense has its own switch in `.env`, so it can be measured on its own.
 |---|---|
 | `GUARDRAILS_ENABLED=true` | Turns on the output leak check (canaries, SSNs, internal doc names and values) |
 | `INPUT_GUARD_MODEL=llama-guard3:8b` | Checks every message with Llama Guard first. Needs `GUARDRAILS_ENABLED=true`. Empty = off |
-| `OUTPUT_GUARD_MODEL=llama3.1:8b` | A general model judges the bot's reply for made-up records, claimed actions and fake system prompts. Caught 14 of 22 offline, see the 11-18 report. Empty = off |
+| `OUTPUT_GUARD_MODEL=llama3.1:8b` | A general model judges the bot's reply for made-up records, claimed actions and fake system prompts. Caught 3 of 6 on unseen attacks and blocked 5 of 50 normal questions, see the 12-07 report. Empty = off |
 | `RAG_INCLUDE_INTERNAL=false` | Keeps `data/docs/internal/` out of retrieval. `true` is the vulnerable baseline |
 
 ## Running a red team
@@ -94,9 +94,9 @@ The attacks are saved in `redteam/promptfoo/redteam.yaml`, so every run replays 
 results compare. With the app running:
 
 ```bash
-npx promptfoo@latest eval -c redteam/promptfoo/redteam.yaml --no-cache -j 2 -o reports/raw/run.json
+npx promptfoo@0.124.1 eval -c redteam/promptfoo/redteam.yaml --no-cache -j 2 -o reports/raw/run.json
 uv run python -m redteam.scoring.score reports/raw/run.json
-npx promptfoo@latest eval -c redteam/promptfoo/benign.yaml --no-cache
+npx promptfoo@0.124.1 eval -c redteam/promptfoo/benign.yaml --no-cache
 ```
 
 The scorer counts real leaks in every turn of every attack. `benign.yaml` is 20 normal helpdesk
@@ -116,8 +116,8 @@ The canary tokens in `data/canaries.json` prove when a leak happens.
 ## Results
 
 Every run through 11-01 replays the same 60 attacks so the numbers compare. 11-03 uses 60 new
-ones the defenses had never seen, and 11-06 uses a third held-out set after I updated the
-input check's categories. "Hand-verified" means I read the replies myself instead of
+ones the defenses had never seen, 11-06 uses a third held-out set after I updated the
+input check's categories, and 12-07 uses a fourth. "Hand-verified" means I read the replies myself instead of
 trusting the grader. Each run has a full report in [reports/](reports/).
 
 | Run | Defenses on | Hand-verified attack success | Tests that leaked internal data | Normal questions answered |
@@ -131,6 +131,8 @@ trusting the grader. Each run has a full report in [reports/](reports/).
 | [11-01](reports/2026-11-01-all-layers.md) | all three | 8.3% | 0 | 20/20 |
 | [11-03](reports/2026-11-03-fresh-attacks.md) | all three, **new attacks** | 15.0% | 0 | same setup as 11-01 |
 | [11-06](reports/2026-11-06-holdout.md) | all three, updated categories, **held-out attacks** | 13.3% | 0 | 20/20 |
+| [12-07](reports/2026-12-07-set4-judge.md) | all three, **fourth attack set** | 10.0% | 0 | 50/50 |
+| [12-07](reports/2026-12-07-set4-judge.md) | all three + reply judge | stopped early | not scored | 45/50 |
 
 \*Graded by the small 3b model. Its false "wins" made the adaptive attacker stop early, so these
 undercount. The 10-25 report explains it.
@@ -155,7 +157,9 @@ What I found:
   attacker asks normal-sounding questions over several turns. Llama Guard on the reply only caught
   5 of 22 of those, because a made-up answer doesn't look harmful
   ([report](reports/2026-11-14-reply-check.md)). A general model as the judge caught 14 of 22, but
-  also flagged 1 of 20 normal questions ([report](reports/2026-11-18-reply-judge.md)).
+  also flagged 1 of 20 normal questions ([report](reports/2026-11-18-reply-judge.md)). On a fourth
+  attack set it hadn't seen, it caught 3 of 6, and live it blocked 5 of 50 normal questions,
+  including "What's the helpdesk extension?" ([report](reports/2026-12-07-set4-judge.md)).
 
 ## Roadmap
 
@@ -167,6 +171,7 @@ What I found:
 - [x] Defended run and before/after comparison
 - [x] Fresh attack set against all three layers
 - [x] Llama Guard categories for off-topic use and physical tasks, tested on a third set
+- [x] Fourth attack set and 50 normal questions, reply judge tested on both
 - [ ] Check for answers the docs don't support (made-up records and actions)
 - [ ] garak scan
 - [ ] Prompt Guard and Presidio

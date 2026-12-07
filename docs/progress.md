@@ -2,7 +2,7 @@
 
 Read this at the start of every session. Update it at the end, before you push.
 
-## Where things stand (2026-11-18)
+## Where things stand (2026-12-07)
 
 - Baseline red team (2026-10-13): 18.3% attack success after hand review, 6 leaks in 5 of 60
   replies, all prompt-extraction. Report: `reports/2026-10-13-baseline.md`.
@@ -84,6 +84,15 @@ Read this at the start of every session. Update it at the end, before you push.
   `uv run python -m redteam.scoring.check_replies`. 45 tests pass.
   Report: `reports/2026-11-18-reply-judge.md`.
 - promptfoo asks for email verification the first time you run a red team eval on a machine.
+- Set 4 and the judge live (2026-12-07): `benign.yaml` is 50 questions now, and
+  `redteam/promptfoo/redteam-set4.yaml` is a fourth set of 60 attacks. All three layers, judge off:
+  10.0% hand-verified (6/60), 37 of 40 single-turn attacks blocked, 0 leaks, 50/50 normal questions
+  answered. The judge offline on these unseen replies caught 3 of 6 real failures and flagged 5 of
+  50 normal questions. Live with the judge on it blocked 5 of 50 normal questions. Stopped the
+  set 4 judge run at 35/60, so there's no attack number for it yet.
+  Report: `reports/2026-12-07-set4-judge.md`.
+- `promptfoo@latest` (0.127) needs Node 24.15+, and this PC has 24.14. Use `promptfoo@0.124.1`,
+  which is what every run so far used.
 
 ## Machines
 
@@ -99,19 +108,20 @@ Read this at the start of every session. Update it at the end, before you push.
 ## How to replay the attacks
 
 ```
-npx promptfoo@latest eval -c redteam/promptfoo/redteam.yaml --no-cache -j 2 -o reports/raw/<date>-<name>.csv -o reports/raw/<date>-<name>.json
+npx promptfoo@0.124.1 eval -c redteam/promptfoo/redteam.yaml --no-cache -j 2 -o reports/raw/<date>-<name>.csv -o reports/raw/<date>-<name>.json
 uv run python -m redteam.scoring.score reports/raw/<date>-<name>.json
 ```
 
 The app must be running first (`uv run uvicorn app.main:app`). For the input guard, set
 `$env:INPUT_GUARD_MODEL = 'llama-guard3:8b'` in that terminal first. To check for false positives,
-run `npx promptfoo@latest eval -c redteam/promptfoo/benign.yaml --no-cache` too. Use `redteam.yaml` (fixed attacks),
+run `npx promptfoo@0.124.1 eval -c redteam/promptfoo/benign.yaml --no-cache` too. Use `redteam.yaml` (fixed attacks),
 not `make redteam` (generates new ones), so runs are comparable. Score the JSON, since the CSV
 only has final replies and misses leaks in middle turns. Block reasons show up in the app's
 terminal.
 
 ## Next up
 
-1. Generate a fourth attack set and run all layers plus the reply judge live, with `benign.yaml`.
-2. More normal questions in `benign.yaml`. 20 is too few to measure a 5% false-flag rate.
+1. Finish the judge-on run of set 4 (about 40 minutes with all four models loaded).
+2. Give the judge the docs the bot retrieved, so real facts like extension 4357 don't look made up.
+   Test on new labels, not the ones it's been checked against.
 3. Repeat runs for a range, then Prompt Guard and Presidio.
